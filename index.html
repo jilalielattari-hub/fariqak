@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="2026-12-27c">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1419">
 <meta name="description" content="فريقك Fariqak — أداة ربط بين الأدوات لصناع المحتوى العرب: مهمة واحدة، وكل أداة تنفذ ما تتقنه.">
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -70,7 +70,7 @@ textarea{flex:1;background:#0f1419;border:1px solid #2c3e4e;border-radius:12px;c
 <div class="actions">
 <button class="ghost" id="demoBtn">▶ تجربة توضيحية (محتوى تجريبي، الأدوات حقيقية)</button>
 <button class="ghost" id="reportBtn">⚠ الإبلاغ عن محتوى مولّد مسيء</button>
-<a class="dl" href="/privacy.html">سياسة الخصوصية</a>
+<a class="dl" href="privacy.html">سياسة الخصوصية</a>
 </div>
 <p class="note">المخرجات النصية والصور محتوى مولّد بالذكاء الاصطناعي وقد يحتوي أخطاء — راجعه قبل النشر. الحدود بصراحة: الصوت من متصفحك (الجودة على حساب جهازك) وما كيدخلش كمسار صوتي فالفيديو فهاد النسخة — الفيديو فيه النص مكتوب على الشاشة. النشر المباشر على المنصات خاصو حسابات وAPIs رسمية، فكنعطيك حزمة جاهزة تنشرها بنفسك. الـAI المجاني يقدر يكون بطيئاً ولا يفشل أحياناً.</p>
 <footer>
@@ -173,7 +173,7 @@ const DEMO={
  raw:'[محتوى تجريبي]'
 };
 let S={},running=false,currentWorking=null;
-function resetTools(fromIdx){STEPS.forEach((st,i)=>{if(i>=(fromIdx||0))setTool(st.tool,'','كيستنى');});}
+function resetTools(fromIdx){currentWorking=null;TOOLS.forEach(t=>{const i=STEPS.findIndex(st=>st.tool===t.id);if(i<0||i>=(fromIdx||0))setTool(t.id,'','كيستنى');});}
 function workingMsg(tool,why){
  setTool(tool.id,'working','كيخدم…');
  const m=addMsg(tool,why);currentWorking={tool:tool.id,msg:m};
@@ -336,10 +336,10 @@ async function assembleVideo(coverUrl,data,onProgress){
   const scale=Math.max(W/img.width,H/img.height)*(1.08+0.04*progressInScene);
   const dw=img.width*scale,dh=img.height*scale;
   x.save();
-  try{x.filter='blur(22px) brightness(0.55)';}catch(e){}
+  try{x.filter='blur(48px) brightness(0.42)';}catch(e){}
   x.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
   x.restore();x.filter='none';
-  x.fillStyle='rgba(0,0,0,0.35)';x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(0,0,0,0.45)';x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,0.35)';
   scenes.forEach((s,i)=>{const w=(W-80)/scenes.length;x.fillRect(40+i*w,50,w-8,8);});
   x.fillStyle='#f97316';
@@ -424,7 +424,7 @@ document.getElementById('reportBtn').onclick=()=>{
   location.href='mailto:jilalielattari@gmail.com?subject='+encodeURIComponent('بلاغ محتوى — فريقك Fariqak')+'&body='+encodeURIComponent('سبب البلاغ: '+reason+'\n\nآخر مخرجات:\n'+document.getElementById('chat').innerText.slice(-1500));
  }
 };
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+if('serviceWorker' in navigator){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloaded){reloaded=true;location.reload();}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});}
 addMsg(toolById('leader'),'أهلاً! أنا القائد. أنا ما كنخدمش بوحدي: كنوجّه كل خطوة للأداة اللي هي الأفضل فيها — نموذج نص للكتابة، مولّد صور للغلاف، صوت للتعليق، محرك فيديو للتركيب — والمخرجات كتدوز بيناتهم تلقائياً. عطيني مهمة وحدة وشوف.');
 </script>
 </body>
