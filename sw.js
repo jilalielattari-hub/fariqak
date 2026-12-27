@@ -1,5 +1,5 @@
 // Fariqak service worker — cache app shell, offline fallback to cached index.
-const CACHE = 'fariqak-v2';
+const CACHE = 'fariqak-v3';
 const SHELL = ['/', '/index.html', '/manifest.json', '/privacy.html',
   '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png'];
