@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.jilali.fariqak",
+    "sha256_cert_fingerprints": ["12:AD:08:D3:72:84:8B:5A:59:94:DC:BF:C7:1D:E3:5E:19:F4:89:34:69:0D:63:AB:B7:04:17:A9:F6:73:F8:6A"]
+  }
+}]
