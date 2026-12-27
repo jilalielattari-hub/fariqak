@@ -1,6 +1,6 @@
 // Fariqak service worker — relative paths so it works at domain root
 // (Cloudflare Pages) AND under a subpath (GitHub Pages /fariqak/).
-const CACHE = 'fariqak-v5';
+const CACHE = 'fariqak-v6';
 const SHELL = ['./', 'index.html', 'manifest.json', 'privacy.html',
   'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'];

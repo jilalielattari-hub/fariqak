@@ -1,10 +1,10 @@
 {
-  "background_color": "#0b1020",
+  "background_color": "#0f1419",
   "categories": [
     "productivity",
     "utilities"
   ],
-  "description": "Fariqak ينسق أدوات الذكاء الاصطناعي ويوجه كل مهمة إلى الأداة الأنسب.",
+  "description": "مهمة واحدة بلا مفاتيح: خطة، تنفيذ داخلي، وبرومبت جاهز للأدوات الخارجية.",
   "dir": "rtl",
   "display": "standalone",
   "icons": [
@@ -34,10 +34,10 @@
     }
   ],
   "lang": "ar",
-  "name": "Fariqak — AI Tool Orchestrator",
+  "name": "فريقك Fariqak",
   "orientation": "portrait",
   "scope": "./",
-  "short_name": "Fariqak",
+  "short_name": "فريقك",
   "start_url": "./",
-  "theme_color": "#0b1020"
+  "theme_color": "#0f1419"
 }
