@@ -1,9 +1,9 @@
 // Fariqak service worker — relative paths so it works at domain root
 // (Cloudflare Pages) AND under a subpath (GitHub Pages /fariqak/).
-const CACHE = 'fariqak-v6';
-const SHELL = ['./', 'index.html', 'manifest.json', 'privacy.html',
+const CACHE = 'fariqak-hybrid-v1';
+const SHELL = ['./', 'index.html', 'manifest.json', 'privacy.html', 'hybrid-engine.js',
   'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'];
+  'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

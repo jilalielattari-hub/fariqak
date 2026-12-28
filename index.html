@@ -1,502 +1,77 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-build="2026-12-27-v0.3">
+<!doctype html>
+<html lang="ar" dir="rtl" data-build="2026-12-28-v1">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f1419">
-<meta name="description" content="فريقك Fariqak — مهمة واحدة بلا مفاتيح: خطة توجيه، تنفيذ داخلي (سكريبت، غلاف، صوت، فيديو)، وبرومبت جاهز للأدوات الخارجية.">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>فريقك Fariqak — مهمة واحدة، تنفيذ بلا مفاتيح</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><meta name="description" content="Fariqak ينسق أدوات الذكاء الاصطناعي ويوجه كل مهمة إلى الأداة الأنسب."><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><title>Fariqak — AI Tool Orchestrator</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#0f1419;color:#e8ecef;min-height:100vh;display:flex;flex-direction:column}
-header{background:#16202a;padding:12px 16px;border-bottom:1px solid #24313d;position:sticky;top:0;z-index:5}
-header h1{font-size:18px}
-header p{font-size:12px;color:#8fa3b3;margin-top:2px;line-height:1.7}
-.registry{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#131c25}
-.tool{min-width:118px;background:#1b2733;border:1px solid #263644;border-radius:12px;padding:8px 10px}
-.tool b{font-size:12px;display:block}
-.tool small{font-size:10px;color:#8fa3b3;display:block;line-height:1.5;margin-top:2px}
-.tool .st{font-size:10px;margin-top:4px;display:block;color:#6f8598}
-.tool.working{border-color:#ffb020}.tool.working .st{color:#ffb020}
-.tool.done{border-color:#2ecc71}.tool.done .st{color:#2ecc71}
-.tool.failed{border-color:#ff7b72}.tool.failed .st{color:#ff7b72}
-#chat{flex:1;padding:16px;max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.msg{display:flex;gap:10px;align-items:flex-start}
-.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
-.bubble{background:#1b2733;border:1px solid #263644;border-radius:14px;border-top-right-radius:4px;padding:10px 14px;max-width:90%;line-height:1.75;font-size:15px;word-wrap:break-word}
-.bubble .who{font-weight:700;font-size:13px}
-.bubble .why{font-size:11px;color:#8fa3b3;margin-bottom:6px;line-height:1.6}
-.bubble .body{white-space:pre-wrap}
-.msg.user{flex-direction:row-reverse}
-.msg.user .bubble{background:#14532d;border-color:#1e6b3e;border-radius:14px;border-top-left-radius:4px}
-.bubble img.cover{width:200px;max-width:100%;border-radius:10px;display:block;margin-top:8px}
-.bubble video{width:220px;max-width:100%;border-radius:10px;display:block;margin-top:8px;background:#000}
-.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-button{background:#f97316;color:#fff;border:none;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
-button:disabled{background:#5a4632;cursor:not-allowed}
-button.ghost{background:#24313d;font-weight:400;font-size:13px;padding:8px 14px}
-a.dl{background:#24313d;color:#e8ecef;text-decoration:none;border-radius:12px;padding:8px 14px;font-size:13px;display:inline-block}
-.typing{color:#8fa3b3;font-style:italic}
-.dots::after{content:'';animation:dots 1.2s steps(4) infinite}
-@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-.progress{height:8px;background:#24313d;border-radius:6px;margin-top:8px;overflow:hidden}
-.progress i{display:block;height:100%;background:#f97316;width:0;transition:width .3s}
-footer{position:sticky;bottom:0;background:#16202a;border-top:1px solid #24313d;padding:12px 16px}
-.inputrow{display:flex;gap:8px;max-width:760px;margin:0 auto}
-textarea{flex:1;background:#0f1419;border:1px solid #2c3e4e;border-radius:12px;color:#e8ecef;padding:12px;font-size:15px;font-family:inherit;resize:none;min-height:48px}
-.actions{display:flex;gap:8px;justify-content:center;padding:4px 0 10px;flex-wrap:wrap}
-.note{font-size:12px;color:#6f8598;text-align:center;padding:0 16px 14px;line-height:1.8}
-.err{color:#ff7b72}
-#plan{max-width:760px;width:100%;margin:0 auto;padding:0 16px}
-.plancard{background:#16202a;border:1px solid #263644;border-radius:14px;padding:14px;margin-top:14px}
-.plancard h2{font-size:16px;margin-bottom:4px}
-.plancard .sub{font-size:12px;color:#8fa3b3;line-height:1.7}
-.planstep{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #24313d}
-.planstep:first-of-type{border-top:0}
-.planstep .n{width:28px;height:28px;border-radius:8px;background:#24313d;color:#ffb020;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
-.planstep b{font-size:14px;display:block}
-.planstep small{color:#8fa3b3;font-size:12px;line-height:1.6;display:block}
-.tag{font-size:11px;font-weight:700;white-space:nowrap;padding:3px 8px;border-radius:8px}
-.tag.auto{background:#14532d;color:#7ee2a8}
-.tag.ext{background:#3a2d20;color:#ffd29c}
-.promptbox{background:#0f1419;border:1px solid #2c3e4e;border-radius:10px;padding:10px;font-size:12px;line-height:1.7;white-space:pre-wrap;margin-top:8px;color:#c9d6e2}
-details.dir{max-width:760px;width:100%;margin:14px auto 0;padding:0 16px}
-details.dir summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 14px;background:#16202a;border:1px solid #263644;border-radius:12px}
-.dirgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
-.dirtool{background:#16202a;border:1px solid #263644;border-radius:12px;padding:12px}
-.dirtool b{font-size:14px;display:block}
-.dirtool small{color:#8fa3b3;font-size:12px;line-height:1.6;display:block;margin:2px 0 8px}
-.dirtool a{color:#ffb020;font-size:12px;text-decoration:none;font-weight:700}
-details.adv{margin-top:8px}
-details.adv summary{cursor:pointer;font-size:12px;color:#8fa3b3}
-</style>
-</head>
-<body>
-<header>
-<h1>🔗 فريقك <span style="color:#8fa3b3;font-size:13px">Fariqak</span></h1>
-<p><b>مهمة وحدة، بلا مفاتيح وبلا تعقيد:</b> كتب شنو بغيتي، فريقك كيصاوب خطة، كينفّذ داخل التطبيق اللي يقدر (سكريبت، غلاف، صوت، فيديو، مراجعة، حزمة نشر)، والخطوات اللي خاصها أداة خارجية كيعطيك برومبت جاهز للنسخ وزر فتح الأداة.</p>
-<details class="adv"><summary>إعدادات متقدمة (اختيارية — التطبيق خدام بلا حتى مفتاح)</summary><p style="margin-top:6px"><button class="ghost" id="keyBtn">مفتاح Gemini المجاني (اختياري، لنتائج أسرع)</button></p></details>
-<div id="keyBox" style="display:none;margin-top:8px">
-<p style="font-size:13px;line-height:1.8">جيب مفتاح مجاني من <b>aistudio.google.com/apikey</b> بحساب Google، ولصقو هنا. كيبقى محفوظ غير فتلفونك (localStorage)، ما كيتصيفط حتى لبلاصة أخرى من غير Google.</p>
-<div class="inputrow" style="margin-top:6px"><input type="password" id="apiKey" placeholder="AIza..." autocomplete="off" style="flex:1;background:#0f1419;border:1px solid #2c3e4e;border-radius:12px;color:#e8ecef;padding:12px;font-size:15px;font-family:inherit"><button id="saveKey">حفظ</button></div>
-</div>
-</header>
-<div class="registry" id="registry"></div>
-<div id="plan"></div>
-<details class="dir" id="directory"><summary>دليل الأدوات الخارجية (لأي خطوة ما كتتنفذش داخل التطبيق)</summary><div class="dirgrid" id="dirgrid"></div></details>
-<div id="chat"></div>
-<div class="actions">
-<button class="ghost" id="demoBtn">▶ تجربة توضيحية (محتوى تجريبي، الأدوات حقيقية)</button>
-<button class="ghost" id="reportBtn">⚠ الإبلاغ عن محتوى مولّد مسيء</button>
-<a class="dl" href="privacy.html">سياسة الخصوصية</a>
-</div>
-<p class="note">المخرجات النصية والصور محتوى مولّد بالذكاء الاصطناعي وقد يحتوي أخطاء — راجعه قبل النشر. الحدود بصراحة: الصوت من متصفحك (الجودة على حساب جهازك) وما كيدخلش كمسار صوتي فالفيديو فهاد النسخة — الفيديو فيه النص مكتوب على الشاشة. النشر المباشر على المنصات خاصو حسابات وAPIs رسمية، فكنعطيك حزمة جاهزة تنشرها بنفسك. الـAI المجاني يقدر يكون بطيئاً ولا يفشل أحياناً.</p>
-<footer>
-<div class="inputrow">
-<textarea id="task" rows="2" placeholder="مثال: ريل على فوائد الادخار للشباب"></textarea>
-<button id="send">شغّل الفريق</button>
-</div>
-</footer>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#263653;--text:#eef3ff;--muted:#91a0bc;--brand:#8b7cff;--cyan:#42d6c5;--orange:#ffb86b;--red:#ff7777}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#25224d 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:linear-gradient(135deg,#8b7cff,#6658df);color:white;font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}.ghost{background:#202c46;border:1px solid var(--line);color:var(--text)}a{color:#b9b1ff}.shell{max-width:1120px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0 18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8b7cff,#42d6c5);display:grid;place-items:center;font-size:23px;font-weight:900;color:#0b1020}.brand h1{font-size:21px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.pill{font-size:11px;padding:4px 9px;border:1px solid #3b4770;border-radius:99px;color:#c6c0ff}.hero{padding:34px 0 22px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.5px}.hero h2{font-size:clamp(26px,5vw,42px);line-height:1.25;margin:8px 0 12px;max-width:780px}.hero p{color:var(--muted);max-width:720px;margin:0}.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.panel{background:linear-gradient(180deg,#151f35,#11192a);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 45px #0002}.panel h3{margin:0 0 12px;font-size:16px}.taskbox textarea{width:100%;min-height:116px;resize:vertical;background:#0b1324;border:1px solid #344361;border-radius:14px;padding:14px;color:var(--text);outline:none}.taskbox textarea:focus,input:focus{border-color:var(--brand)}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}.hint{font-size:12px;color:var(--muted)}.stat{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #24314b}.stat:last-child{border:0}.stat b{display:block}.stat small{color:var(--muted)}.num{width:34px;height:34px;border-radius:10px;background:#24294b;color:#c7c1ff;display:grid;place-items:center;font-weight:800}.section{margin-top:18px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.sectionhead h3{margin:0}.muted{color:var(--muted)}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tool{background:#131e32;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}.tooltop{display:flex;justify-content:space-between;gap:8px;align-items:center}.toolicon{width:34px;height:34px;border-radius:10px;background:#27294b;display:grid;place-items:center;font-size:18px}.tool h4{margin:8px 0 2px}.tool p{font-size:12px;color:var(--muted);margin:0 0 9px;min-height:38px}.status{font-size:11px;color:var(--cyan)}.tool a{font-size:12px;text-decoration:none}.workflow{display:flex;flex-direction:column;gap:10px}.step{display:grid;grid-template-columns:36px 1fr auto;gap:11px;align-items:start;padding:13px;border:1px solid var(--line);border-radius:14px;background:#111a2c}.stepnum{width:32px;height:32px;border-radius:10px;background:#29274d;color:#c9c2ff;display:grid;place-items:center;font-weight:800}.step h4{margin:0 0 3px}.step p{margin:0;color:var(--muted);font-size:12px}.step .method{font-size:10px;padding:4px 8px;border-radius:99px;background:#203d3a;color:#79e6d5;white-space:nowrap}.step .method.manual{background:#3a2d20;color:#ffd29c}.prompt{background:#0b1324;border:1px solid #303e5e;border-radius:12px;padding:12px;margin-top:8px;white-space:pre-wrap;font-size:12px;color:#dce5ff}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #354363;border-radius:14px}.settings{display:none;margin-top:14px}.settings.show{display:block}.settings input{width:100%;background:#0b1324;border:1px solid #344361;border-radius:10px;padding:10px;color:white}.notice{font-size:12px;color:#ffd29c;background:#302719;border:1px solid #5a452a;border-radius:12px;padding:11px;margin-top:12px}.footer{padding:24px 0;color:var(--muted);font-size:11px;text-align:center}@media(max-width:760px){.grid{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.step{grid-template-columns:34px 1fr}.step .method{grid-column:2;justify-self:start}.shell{padding:13px}.hero{padding-top:25px}}@media(max-width:420px){.tools{grid-template-columns:1fr}.top .pill{display:none}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="logo">F</div><div><h1>Fariqak <span class="muted">فريقك</span></h1><p>AI Tool Orchestrator · منصة تنسيق أدوات الذكاء الاصطناعي</p></div></div><span class="pill">نسخة MVP · بدون Backend</span></header>
+<section class="hero"><div class="eyebrow">ONE TASK. THE RIGHT TOOLS.</div><h2>أنت تحدد النتيجة.<br>فريقك يوجّه المهمة للأداة المناسبة.</h2><p>Fariqak لا يستبدل أدوات الذكاء الاصطناعي ولا ينفذ كل شيء بنفسه. إنه يخطط سير العمل، يربط الخدمات التي تسمح بواجهات API، ويوجهك يدوياً عندما لا يتوفر تكامل رسمي.</p></section>
+<section class="grid"><div class="panel taskbox"><h3>✦ ما المهمة التي تريد إنجازها؟</h3><textarea id="task" placeholder="مثال: أريد إعداد حملة تسويقية لمنتج جديد تشمل بحث السوق، كتابة المحتوى، الصور، فيديو قصير وجدولة النشر..."></textarea><div class="row"><button id="planBtn">حلّل المهمة وابنِ سير العمل ←</button><button class="ghost" id="exampleBtn">جرّب مثالاً</button><span class="hint" id="planState">التخطيط المحلي متاح دون مفتاح API.</span></div><div class="settings" id="settings"><div class="notice">مفتاح Gemini اختياري لتحسين تحليل المهمة. في هذه النسخة يُحفظ محلياً في متصفحك ويُرسل مباشرة إلى Google فقط. لا تضع مفاتيح خدمات أخرى هنا.</div><div class="row"><input id="geminiKey" type="password" autocomplete="off" placeholder="Gemini API key"><button class="ghost" id="saveKey">حفظ المفتاح</button><button class="ghost" id="clearKey">مسح</button></div></div><div class="row"><button class="ghost" id="settingsBtn">⚙ إعدادات الاتصال</button><button class="ghost" id="exportBtn" disabled>تنزيل سير العمل JSON</button></div></div>
+<aside class="panel"><h3>كيف يعمل Fariqak؟</h3><div class="stat"><span class="num">1</span><div><b>يفهم الهدف</b><small>يستخرج نوع المهمة ومخرجاتها.</small></div></div><div class="stat"><span class="num">2</span><div><b>يختار الأدوات</b><small>حسب التخصص والتكامل المتاح.</small></div></div><div class="stat"><span class="num">3</span><div><b>ينسق التنفيذ</b><small>API تلقائي أو تسليم يدوي واضح.</small></div></div><div class="stat"><span class="num">4</span><div><b>يتابع النتيجة</b><small>خطوات مرتبة ومخرجات قابلة للتصدير.</small></div></div></aside></section>
+<section class="section panel"><div class="sectionhead"><h3>دليل الأدوات</h3><span class="muted" id="toolCount">أدوات مختارة حسب التخصص</span></div><div class="tools" id="tools"></div></section>
+<section class="section panel"><div class="sectionhead"><h3>خطة التنفيذ المقترحة</h3><span class="muted" id="workflowMeta">بانتظار المهمة</span></div><div id="workflow" class="empty">اكتب مهمتك واضغط «حلّل المهمة» لإنشاء خطة موزعة على الأدوات المناسبة.</div></section>
+<div class="notice">الشفافية التقنية: اختيار الأداة لا يعني أن Fariqak يملك صلاحية تشغيلها. التنفيذ التلقائي يتطلب API رسمياً، مصادقة، وسيطاً آمناً لحماية المفاتيح. في نسخة المتصفح الحالية، الروابط والقوالب اليدوية تعمل؛ أما التكاملات الخارجية فتظهر كـ«توجيه يدوي» إلى حين إعداد خادم آمن.</div>
+<footer class="footer">Fariqak · ينسق الأدوات ولا يدّعي تنفيذ ما لم يتم تنفيذه فعلياً · <a href="privacy.html">الخصوصية</a></footer>
+</main>
 <script>
-const TOOLS=[
- {id:'leader',name:'القائد · التوجيه',spec:'نموذج نص: كيقسم وكيوجّه',color:'#f97316',init:'ق'},
- {id:'writer',name:'كاتب السكريبت',spec:'نموذج نص: هوك وسكريبت وكابشن',color:'#2563eb',init:'ك'},
- {id:'image',name:'مولّد الصور',spec:'Pollinations: صورة غلاف حقيقية',color:'#9333ea',init:'ص'},
- {id:'voice',name:'الصوت',spec:'TTS المتصفح: تعليق صوتي',color:'#0891b2',init:'🎙'},
- {id:'video',name:'محرك الفيديو',spec:'Canvas: فيديو عمودي 1080×1920',color:'#059669',init:'ف'},
- {id:'reviewer',name:'المراجع',spec:'نموذج نص: نقد وتقييم',color:'#dc2626',init:'ر'},
- {id:'pack',name:'حزمة النشر',spec:'فيديو + غلاف + كابشن جاهزين',color:'#ca8a04',init:'ن'},
+const providers=[
+{id:'gemini',name:'Google Gemini',icon:'✦',category:'التخطيط والتحليل والكتابة',desc:'تحليل المهام وتوليد النصوص عبر API رسمي.',url:'https://aistudio.google.com/app/apikey',site:'https://gemini.google.com/',skills:['research','writing','analysis','planning','coding'],mode:'api',status:'API اختياري للتخطيط'},
+{id:'chatgpt',name:'ChatGPT',icon:'◉',category:'الكتابة والتحليل والبرمجة',desc:'صياغة المحتوى، التحليل، الأفكار والبرمجة.',url:'https://chatgpt.com/',site:'https://chatgpt.com/',skills:['writing','analysis','coding','planning','research'],mode:'manual'},
+{id:'perplexity',name:'Perplexity',icon:'⌕',category:'البحث والتحقق',desc:'البحث على الويب وتجميع المصادر.',url:'https://www.perplexity.ai/',site:'https://www.perplexity.ai/',skills:['research','facts'],mode:'manual'},
+{id:'midjourney',name:'Midjourney',icon:'▧',category:'توليد الصور',desc:'إنشاء صور فنية وتصاميم من أوصاف نصية.',url:'https://www.midjourney.com/',site:'https://www.midjourney.com/',skills:['image','design'],mode:'manual'},
+{id:'ideogram',name:'Ideogram',icon:'✧',category:'الصور والتصميم والنص داخل الصور',desc:'تصميم صور إعلانية ورسومات تحتوي على نص.',url:'https://ideogram.ai/',site:'https://ideogram.ai/',skills:['image','design','text-image'],mode:'manual'},
+{id:'runway',name:'Runway',icon:'▣',category:'توليد الفيديو',desc:'تحويل النص أو الصور إلى فيديو.',url:'https://runwayml.com/',site:'https://app.runwayml.com/',skills:['video','animation'],mode:'manual'},
+{id:'elevenlabs',name:'ElevenLabs',icon:'♫',category:'الصوت والتعليق الصوتي',desc:'تحويل النص إلى كلام وأصوات.',url:'https://elevenlabs.io/',site:'https://elevenlabs.io/',skills:['audio','voice','tts'],mode:'manual'},
+{id:'canva',name:'Canva',icon:'◈',category:'التصميم والعروض',desc:'تصميم المنشورات والعروض والمواد التسويقية.',url:'https://www.canva.com/',site:'https://www.canva.com/',skills:['design','presentation','social'],mode:'manual'},
+{id:'capcut',name:'CapCut',icon:'▷',category:'المونتاج والتحرير',desc:'تحرير الفيديو وإضافة الترجمة والمؤثرات.',url:'https://www.capcut.com/',site:'https://www.capcut.com/',skills:['editing','video'],mode:'manual'},
+{id:'make',name:'Make',icon:'⤳',category:'أتمتة وربط التطبيقات',desc:'ربط الخدمات وسير العمل دون كود.',url:'https://www.make.com/',site:'https://www.make.com/',skills:['automation','integration'],mode:'manual'},
+{id:'zapier',name:'Zapier',icon:'⚡',category:'أتمتة وربط التطبيقات',desc:'تشغيل إجراءات بين التطبيقات والخدمات.',url:'https://zapier.com/',site:'https://zapier.com/',skills:['automation','integration'],mode:'manual'}
 ];
-const regEl=document.getElementById('registry'),chat=document.getElementById('chat');
-const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
-async function fetchT(url,opts,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||60000);try{return await fetch(url,Object.assign({},opts||{},{signal:c.signal}));}catch(e){if(e.name==='AbortError')throw new Error('انتهت مهلة الاتصال — الشبكة بطيئة، عاود المحاولة');throw e;}finally{clearTimeout(t);}}
-TOOLS.forEach(t=>{
- const d=document.createElement('div');d.className='tool';d.id='tool-'+t.id;
- d.innerHTML=`<b style="color:${t.color}">${t.name}</b><small>${t.spec}</small><span class="st">كيستنى</span>`;
- regEl.appendChild(d);
-});
-function setTool(id,cls,txt){const m=document.getElementById('tool-'+id);if(!m)return;m.className='tool '+cls;m.querySelector('.st').textContent=txt;}
-function toolById(id){return TOOLS.find(t=>t.id===id);}
-// تنظيف مخرجات النماذج: بلا markdown حرفي (** ## `) فالفقاعات
-function cleanText(t){return String(t||'')
- .replace(/```[a-zA-Z]*\n?/g,'').replace(/`([^`]*)`/g,'$1')
- .replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1')
- .replace(/(^|\s)\*([^\s*][^*]*)\*/g,'$1$2').replace(/(^|\s)_([^\s_][^_]*)_/g,'$1$2')
- .replace(/^\s{0,3}#{1,6}\s+/gm,'').replace(/^\s*>\s?/gm,'')
- .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
- .replace(/\*{2,}/g,'').replace(/\n{3,}/g,'\n\n').trim();}
-function addMsg(tool,why){
- const d=document.createElement('div');d.className='msg'+(tool?'':' user');
- const av=tool?`<div class="avatar" style="background:${tool.color}">${tool.init}</div>`:`<div class="avatar" style="background:#14532d">أنت</div>`;
- d.innerHTML=`${av}<div class="bubble">${tool?`<div class="who" style="color:${tool.color}">${tool.name}</div><div class="why">${why||''}</div>`:''}<div class="body"></div><div class="extra"></div></div>`;
- chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});
- return {body:d.querySelector('.body'),extra:d.querySelector('.extra')};
-}
-async function callGemini(prompt,key){
- const r=await fetchT('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-  {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})},60000);
- if(!r.ok)throw new Error('Gemini HTTP '+r.status+' — تحقق من المفتاح');
- const j=await r.json();
- const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
- if(!txt)throw new Error('رد فارغ من Gemini');
- return txt.trim();
-}
-async function callTextAI(prompt){
- const key=store.get('fariqak_gemini_key');
- if(key)return callGemini(prompt,key);
- for(let attempt=0;attempt<3;attempt++){
-  try{
-   const r=await fetchT('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'openai-fast',messages:[{role:'user',content:prompt}]})},90000);
-   if(r.status===402)throw new Error('سالات حصة AI المجاني اليومية على هاد الشبكة — زيد مفتاح Gemini المجاني من الزر لفوق، ولا عاود غدا');
-   if(!r.ok)throw new Error('HTTP '+r.status);
-   const j=await r.json();
-   const txt=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-   if(!txt)throw new Error('رد فارغ');
-   return txt.trim();
-  }catch(e){
-   if(String(e.message).includes('حصة'))throw e;
-   // مسار احتياطي: GET بسيط
-   try{
-    const r2=await fetchT('https://text.pollinations.ai/'+encodeURIComponent(prompt.slice(0,1500))+'?model=openai',{},60000);
-    if(r2.ok){const t2=(await r2.text()).trim();if(t2&&!t2.startsWith('{'))return t2;}
-   }catch(e2){}
-   if(attempt===2)throw new Error(e.message+' — الـAI المجاني مشغول دابا، عاود بعد دقيقة ولا زيد مفتاح Gemini المجاني');
-   await new Promise(s=>setTimeout(s,6000*(attempt+1)));
-  }
- }
-}
-function parseWriter(raw){
- const get=name=>{const m=raw.match(new RegExp('===\\s*'+name+'\\s*===([\\s\\S]*?)(?====\\s*[A-Z_]+\\s*===|$)'));return m?cleanText(m[1]):'';};
- const linesRaw=get('LINES');
- let lines=linesRaw.split('\n').map(s=>cleanText(s.replace(/^[-•\d.)\s]+/,''))).filter(s=>s.length>3);
- if(lines.length<2)lines=raw.split(/[.\n]/).map(s=>s.trim()).filter(s=>s.length>10).slice(0,6);
- return {
-  hook:get('HOOK')||lines[0]||'',
-  lines:lines.slice(0,7),
-  cover:get('COVER')||get('HOOK')||'',
-  imagePrompt:get('IMAGE_PROMPT')||'flat 2D cartoon illustration, faceless male character, orange gradient background, bold composition, vertical, no text',
-  caption:get('CAPTION'),
-  hashtags:get('HASHTAGS'),
-  raw
- };
-}
-const DEMO={
- hook:'علاش الراتب كيسالي قبل آخر الشهر؟',
- lines:['علاش الراتب كيسالي قبل آخر الشهر؟','أول خطوة: سجل كل مصروف، حتى الصغير.','ثاني خطوة: ادخر عشرة في المئة أول ما توصلك الفلوس.','ولكن المفاجأة: الادخار الصغير كل يوم أقوى من الكبير المتقطع.','ابدأ اليوم ولو بمبلغ صغير، واكتب في التعليقات: ادخار.'],
- cover:'فين كتمشي فلوسك؟',
- imagePrompt:'flat 2D cartoon, faceless male stick character looking at empty wallet, orange gradient background, vertical composition, no text',
- caption:'ابدأ الادخار اليوم ولو بمبلغ صغير 💰 اكتب «ادخار» في التعليقات',
- hashtags:'#ادخار #مال #عادات #تطوير_الذات',
- raw:'[محتوى تجريبي]'
-};
-let S={},running=false,currentWorking=null;
-function resetTools(fromIdx){currentWorking=null;TOOLS.forEach(t=>{const i=STEPS.findIndex(st=>st.tool===t.id);if(i<0||i>=(fromIdx||0))setTool(t.id,'','كيستنى');});}
-function workingMsg(tool,why){
- setTool(tool.id,'working','كيخدم…');
- const m=addMsg(tool,why);currentWorking={tool:tool.id,msg:m};
- m.body.innerHTML='<span class="typing">كيخدم<span class="dots"></span></span>';
- return m;
-}
-
-// ===== مخطط v0.2: تصنيف محلي + دليل أدوات خارجية + خطة داخلي/خارجي =====
-const PROVIDERS=[
- {id:'perplexity',name:'Perplexity',cat:'البحث والتحقق والمصادر',site:'https://www.perplexity.ai/',skills:['research']},
- {id:'chatgpt',name:'ChatGPT',cat:'كتابة وتحليل وبرمجة متقدمة',site:'https://chatgpt.com/',skills:['coding','writing-pro']},
- {id:'canva',name:'Canva',cat:'تصميم منشورات وعروض تقديمية',site:'https://www.canva.com/',skills:['presentation','design-pro']},
- {id:'make',name:'Make',cat:'أتمتة وربط التطبيقات والنشر المجدول',site:'https://www.make.com/',skills:['automation']},
- {id:'midjourney',name:'Midjourney',cat:'صور فنية احترافية (اختياري)',site:'https://www.midjourney.com/',skills:['image-pro']},
- {id:'runway',name:'Runway',cat:'فيديو مولّد احترافي (اختياري)',site:'https://app.runwayml.com/',skills:['video-pro']},
- {id:'elevenlabs',name:'ElevenLabs',cat:'تعليق صوتي احترافي (اختياري)',site:'https://elevenlabs.io/',skills:['voice-pro']},
- {id:'capcut',name:'CapCut',cat:'مونتاج متقدم وترجمة (اختياري)',site:'https://www.capcut.com/',skills:['editing-pro']},
-];
+const $=id=>document.getElementById(id);let lastWorkflow=null;
+function renderTools(){ $('tools').innerHTML=providers.map(p=>`<article class="tool"><div class="tooltop"><span class="toolicon">${p.icon}</span><span class="status">${p.mode==='api'?'● API اختياري':'● توجيه يدوي'}</span></div><h4>${p.name}</h4><p>${p.desc}</p><a href="${p.site}" target="_blank" rel="noopener">فتح الموقع ↗</a></article>`).join('');$('toolCount').textContent=providers.length+' أداة في الدليل';}
+function classify(t){const s=t.toLowerCase();const has=(arr)=>arr.some(x=>s.includes(x));let out=[];
+if(has(['بحث','مصادر','منافس','سوق','research','market','source','تحقق']))out.push('research');
+if(has(['اكتب','كتابة','مقال','سكريبت','سيناريو','محتوى','نص','write','script','content','copy']))out.push('writing');
+if(has(['صورة','صور','شعار','تصميم','غلاف','بوستر','image','logo','design','thumbnail']))out.push('image');
+if(has(['فيديو','ريل','reel','تحريك','انيميشن','video','animation']))out.push('video');
+if(has(['صوت','تعليق','فويس','voice','audio','بودكاست','نطق']))out.push('audio');
+if(has(['مونتاج','تحرير','قص','ترجمة','subtitles','edit']))out.push('editing');
+if(has(['عرض','شرائح','presentation','slides']))out.push('presentation');
+if(has(['جدول','نشر','ربط','أتمتة','automation','schedule','workflow']))out.push('automation');
+if(!out.length)out=['analysis','writing'];return [...new Set(out)];}
+const skillLabels={research:'البحث والتحقق',writing:'الكتابة وصناعة المحتوى',image:'توليد الصور',video:'توليد الفيديو',audio:'الصوت والتعليق',editing:'المونتاج والتحرير',presentation:'العروض التقديمية',automation:'الأتمتة والربط',analysis:'التحليل والتخطيط',coding:'البرمجة'};
+function makeSteps(task,skills){let steps=[];let add=(skill,providerId,action,output)=>{let p=providers.find(x=>x.id===providerId);if(p)steps.push({skill,provider:p.name,providerId,action,output,mode:'manual',prompt:`المهمة الأصلية: ${task}\n\nالدور المطلوب: ${action}\nالمخرجات المطلوبة: ${output}\n\nاشتغل على هذه الخطوة فقط. وضّح الافتراضات، ولا تخترع معلومات أو مصادر.`});};
+if(skills.includes('research'))add('research','perplexity','ابحث في الموضوع واجمع معلومات حديثة ومصادر موثوقة.','ملخص بحث + روابط المصادر + نقاط تحتاج تحقق.');
+if(skills.some(x=>['analysis','planning'].includes(x))||skills.includes('research'))add('analysis','gemini','حلّل الطلب والبحث وحدد الجمهور والهدف والهيكل.','خطة واضحة ومعايير نجاح ومخاطر.');
+if(skills.includes('writing'))add('writing','chatgpt','أنشئ النص أو السيناريو أو المحتوى المطلوب اعتماداً على المخرجات السابقة.','مسودة كاملة قابلة للمراجعة.');
+if(skills.includes('image'))add('image','midjourney','أنشئ الصور وفق موجز بصري متفق عليه.','صور بالمقاسات والأسلوب المحددين.');
+if(skills.includes('video'))add('video','runway','حوّل السيناريو أو الصور إلى مشاهد فيديو.','لقطات فيديو متناسقة مع السيناريو.');
+if(skills.includes('audio'))add('audio','elevenlabs','أنشئ التعليق الصوتي من النص النهائي.','ملف صوتي مناسب للغة والنبرة المطلوبتين.');
+if(skills.includes('editing'))add('editing','capcut','ركّب الفيديو وأضف النصوص والترجمة والصوت.','نسخة فيديو نهائية قابلة للتصدير.');
+if(skills.includes('presentation'))add('presentation','canva','صمم عرضاً بصرياً منظماً.','عرض تقديمي قابل للتعديل.');
+if(skills.includes('automation'))add('automation','make','اربط خطوات التسليم أو النشر بالخدمات المتاحة.','سيناريو أتمتة مع نقاط مراجعة بشرية.');
+if(!steps.length)add('analysis','gemini','حلّل المهمة واقترح تقسيمها إلى خطوات.','خطة تنفيذ ومخرجات مقترحة.');
+return steps;}
+function renderWorkflow(w){$('workflow').className='workflow';$('workflowMeta').textContent=w.steps.length+' خطوات · '+w.skills.map(s=>skillLabels[s]||s).join('، ');$('workflow').innerHTML=w.steps.map((s,i)=>`<article class="step"><div class="stepnum">${i+1}</div><div><h4>${escapeHtml(s.action)} <span class="muted">— ${escapeHtml(s.provider)}</span></h4><p>المخرج: ${escapeHtml(s.output)}</p><div class="prompt" id="prompt-${i}">${escapeHtml(s.prompt)}</div><div class="row"><button class="ghost" onclick="copyPrompt(${i})">نسخ تعليمات الخطوة</button><button class="ghost" onclick="openTool('${s.providerId}')">فتح الأداة ↗</button></div></div><span class="method ${s.mode==='manual'?'manual':''}">${s.mode==='api'?'API / تحليل':'توجيه يدوي'}</span></article>`).join('');$('exportBtn').disabled=false;}
 function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function classify(t){const s=String(t).toLowerCase();const has=a=>a.some(x=>s.includes(x));const out=[];
- if(has(['بحث','مصادر','منافس','سوق','research','market','تحقق']))out.push('research');
- if(has(['اكتب','كتابة','مقال','سكريبت','سيناريو','محتوى','نص','write','script','content']))out.push('writing');
- if(has(['صورة','صور','شعار','تصميم','غلاف','بوستر','image','logo','design']))out.push('image');
- if(has(['فيديو','ريل','reel','تحريك','video','animation']))out.push('video');
- if(has(['صوت','تعليق','voice','audio','بودكاست','نطق']))out.push('audio');
- if(has(['عرض','شرائح','presentation','slides']))out.push('presentation');
- if(has(['جدول','نشر','ربط','أتمتة','automation','schedule','workflow']))out.push('automation');
- if(has(['كود','برمجة','تطبيق','موقع','code','app','website']))out.push('coding');
- if(!out.length)out.push('writing');
- return [...new Set(out)];}
-const SKILL_AR={research:'البحث والتحقق',writing:'الكتابة والسكريبت',image:'الصورة والغلاف',video:'الفيديو',audio:'الصوت',presentation:'العرض التقديمي',automation:'الأتمتة والنشر',coding:'البرمجة'};
-function externalSteps(task,skills){const steps=[];const add=(skill,pid,action,output)=>{const p=PROVIDERS.find(x=>x.id===pid);if(p)steps.push({skill,provider:p,action,output,prompt:'المهمة الأصلية: '+task+'\n\nالدور المطلوب: '+action+'\nالمخرجات المطلوبة: '+output+'\n\nاشتغل على هذه الخطوة فقط، ووضّح الافتراضات، ولا تخترع معلومات أو مصادر.'});};
- if(skills.includes('research'))add('research','perplexity','ابحث في الموضوع واجمع معلومات حديثة بمصادر موثوقة.','ملخص بحث + روابط المصادر + نقاط تحتاج تحقق.');
- if(skills.includes('presentation'))add('presentation','canva','صمّم عرضاً بصرياً منظماً من محتوى المهمة.','عرض تقديمي قابل للتعديل والتنزيل.');
- if(skills.includes('automation'))add('automation','make','اربط خطوات التسليم أو النشر المجدول بالخدمات المتاحة.','سيناريو أتمتة مع نقطة مراجعة بشرية قبل النشر.');
- if(skills.includes('coding'))add('coding','chatgpt','ساعد في كتابة أو مراجعة الكود المطلوب للمهمة.','كود جاهز مع شرح قصير لطريقة التشغيل.');
- return steps;}
-let lastPlan=null;
-function renderPlan(task){
- const skills=classify(task),ext=externalSteps(task,skills);
- lastPlan={product:'Fariqak',version:'0.3.0-hybrid',createdAt:new Date().toISOString(),task,skills,
-  internal:TOOLS.map(t=>({tool:t.name,runs:'داخل التطبيق تلقائياً'})),
-  external:ext.map(s=>({skill:s.skill,provider:s.provider.name,action:s.action,output:s.output,prompt:s.prompt,site:s.provider.site}))};
- const el=document.getElementById('plan');
- const autoRows=TOOLS.map((t,i)=>'<div class="planstep"><span class="n">'+(i+1)+'</span><div style="flex:1"><b>'+escapeHtml(t.name)+'</b><small>'+escapeHtml(t.spec)+'</small></div><span class="tag auto">داخل التطبيق</span></div>').join('');
- const extRows=ext.map((s,i)=>'<div class="planstep"><span class="n">'+(TOOLS.length+i+1)+'</span><div style="flex:1"><b>'+escapeHtml(s.action)+' — '+escapeHtml(s.provider.name)+'</b><small>المخرج: '+escapeHtml(s.output)+'</small><div class="promptbox">'+escapeHtml(s.prompt)+'</div><div class="btnrow"><button class="ghost" data-copy-ext="'+i+'">نسخ البرومبت</button><a class="dl" href="'+s.provider.site+'" target="_blank" rel="noopener">فتح '+escapeHtml(s.provider.name)+'</a></div></div><span class="tag ext">أداة خارجية</span></div>').join('');
- el.innerHTML='<div class="plancard"><h2>خطة فريقك لهاد المهمة</h2><p class="sub">تصنيف المهمة: '+skills.map(s=>SKILL_AR[s]||s).join('، ')+'. الخطوات الداخلية كتتنفذ دابا تلقائياً بلا مفاتيح'+(ext.length?'، والخارجية بالبرومبت الجاهز وزر الفتح.':'، وما كاينة حتى خطوة خارجية لهاد المهمة.')+'</p>'+autoRows+extRows+'<div class="btnrow"><button class="ghost" id="exportPlan">تنزيل الخطة JSON</button></div></div>';
- el.querySelectorAll('[data-copy-ext]').forEach(b=>b.onclick=async()=>{const t=ext[+b.dataset.copyExt].prompt;try{await navigator.clipboard.writeText(t);b.textContent='تنسخ ✓';}catch(e){prompt('انسخ البرومبت:',t);}});
- document.getElementById('exportPlan').onclick=()=>{const blob=new Blob([JSON.stringify(lastPlan,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='fariqak-plan.json';a.click();URL.revokeObjectURL(u);};
- el.scrollIntoView({behavior:'smooth',block:'start'});
-}
-document.getElementById('dirgrid').innerHTML=PROVIDERS.map(p=>'<div class="dirtool"><b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.cat)+'</small><a href="'+p.site+'" target="_blank" rel="noopener">فتح الأداة</a></div>').join('');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},remove(k){try{localStorage.removeItem(k)}catch(e){}}};
+function cleanText(s){return String(s||'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/`{1,3}/g,'').trim();}
 
-const STEPS=[
- {tool:'leader',why:'الأداة: نموذج نص — التخطيط والتوجيه خدمة لغوية، فهو الأفضل فيها.',
-  async run(task,demo){
-   const m=workingMsg(toolById('leader'),this.why);
-   let out=demo?'[تجريبي] الخطة والتوجيه:\n1) كاتب السكريبت (نموذج نص) ← هوك وسكريبت وكابشن\n2) مولّد الصور (Pollinations) ← صورة الغلاف من برومبت الكاتب\n3) الصوت (TTS المتصفح) ← قراءة السكريبت\n4) محرك الفيديو (Canvas) ← تركيب الصورة + النص في فيديو عمودي\n5) المراجع (نموذج نص) ← تقييم\n6) حزمة النشر ← كلشي جاهز'
-    :await callTextAI(`أنت قائد فريق محتوى وأداة توجيه. المهمة: «${task}». رد بالعربية فقط — ممنوع أي كلمة فرنسية أو إنجليزية من غير أسماء الأدوات بين قوسين، وممنوع markdown نهائياً (بلا ** وبلا # وبلا عناوين). رحب بجملة، ثم قائمة مرقمة كتوجّه كل خطوة للأداة الأفضل فيها بهذا الترتيب حصراً: 1) كاتب السكريبت (نموذج نص) يكتب الهوك والسكريبت والكابشن 2) مولّد الصور (Pollinations) يولّد صورة الغلاف 3) الصوت (TTS المتصفح) يقرأ السكريبت 4) محرك الفيديو (Canvas) يركّب الفيديو العمودي 5) المراجع (نموذج نص) يراجع النصوص فقط: السكريبت ونص الغلاف والكابشن — ما كيشوفش الصورة ولا الفيديو 6) حزمة النشر تجمع المخرجات. سطر واحد لكل خطوة يشرح علاش هاد الأداة، بلا ما تخترع قدرات ما عندهاش.`);
-   out=cleanText(out);m.body.textContent=out;S.plan=out;
-  }},
- {tool:'writer',why:'الأداة: نموذج نص — الكتابة خدمتو. مخرجاتو غادي تدوز تلقائياً لمولّد الصور والصوت والفيديو.',
-  async run(task,demo){
-   const m=workingMsg(toolById('writer'),this.why);
-   let data;
-   if(demo){await new Promise(s=>setTimeout(s,700));data=DEMO;}
-   else{
-    const raw=await callTextAI(`أنت كاتب سكريبت ريلز عربي محترف. المهمة: «${task}».
-رد بهذا الشكل بالضبط وبلا أي نص خارجو، وبلا markdown داخل الأقسام (بلا ** وبلا #):
-===HOOK===
-سؤال قوي لأول 3 ثواني
-===LINES===
-- جملة السكريبت الأولى (هي الهوك)
-- جملة ثانية قصيرة
-- جملة ثالثة
-- ولكن المفاجأة: جملة إعادة جذب
-- جملة أخيرة فيها دعوة للتعليق
-===COVER===
-نص غلاف قصير جداً (3-5 كلمات)
-===IMAGE_PROMPT===
-English image prompt: flat 2D cartoon, faceless male character only, no women, no text, vertical composition, describing a scene for this topic
-===CAPTION===
-كابشن جاهز للنشر
-===HASHTAGS===
-5 هاشتاغات عربية`);
-    data=parseWriter(raw);
-   }
-   S.data=data;
-   m.body.textContent=`الهوك: ${data.hook}\n\nالسكريبت:\n${data.lines.map((l,i)=>(i+1)+'. '+l).join('\n')}\n\nنص الغلاف: ${data.cover}\n\nالكابشن: ${data.caption}\n${data.hashtags}`;
-  }},
- {tool:'image',why:'الأداة: مولّد صور Pollinations — خدا البرومبت من الكاتب وكيولّد صورة حقيقية، ماشي غير وصف.',
-  async run(task,demo){
-   const m=workingMsg(toolById('image'),this.why);
-   if(demo){
-    await new Promise(s=>setTimeout(s,600));
-    S.coverUrl=makeGradientCover(S.data.cover);S.coverCleanUrl=makeGradientCover('');
-    m.body.textContent='[تجريبي] غلاف مولّد محلياً بالتدرج والنص (بلا نموذج صور في الوضع التجريبي):';
-   }else{
-    const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(S.data.imagePrompt)+'?width=1080&height=1920&nologo=true&seed='+(Date.now()%100000);
-    let blob=null;
-    for(let a=0;a<4&&!blob;a++){
-     const r=await fetchT(url,{},120000);
-     if(r.ok){blob=await r.blob();break;}
-     if(r.status===402&&a<3){m.body.textContent='مولّد الصور المجاني عندو حد صورة وحدة كل 45 ثانية على الشبكة — كنتسنى ونعاود تلقائياً ('+(a+1)+'/3)…';await new Promise(s2=>setTimeout(s2,20000*(a+1)));continue;}
-     throw new Error('مولّد الصور HTTP '+r.status+(r.status===402?' — سالات حصة الصور المجانية مؤقتاً، عاود بعد دقيقة':''));
-    }
-    if(!blob.type.startsWith('image'))throw new Error('الرد ماشي صورة');
-    S.coverBlob=blob;S.coverUrl=URL.createObjectURL(blob);
-    m.body.textContent='صورة الغلاف تولدت من برومبت الكاتب:';
-   }
-   const img=document.createElement('img');img.className='cover';img.src=S.coverUrl;m.extra.appendChild(img);
-   const row=document.createElement('div');row.className='btnrow';
-   const cext=S.coverBlob&&S.coverBlob.type.includes('png')?'png':'jpg';row.innerHTML=`<a class="dl" href="${S.coverUrl}" download="fariqak-cover.${cext}">⬇ تحميل الغلاف</a>`;
-   m.extra.appendChild(row);
-  }},
- {tool:'voice',why:'الأداة: صوت المتصفح (TTS) — خدا سطور السكريبت من الكاتب وكيقراها. الجودة على حساب جهازك.',
-  async run(task,demo){
-   const m=workingMsg(toolById('voice'),this.why);
-   await new Promise(s=>setTimeout(s,400));
-   const text=S.data.lines.join(' ');
-   if(!('speechSynthesis' in window)){m.body.textContent='⚠ هاد المتصفح ما كيدعمش الصوت (TTS). السكريبت مكتوب فوق — سجلو بصوتك ولا جرب Chrome.';return;}
-   let voices=speechSynthesis.getVoices();
-   if(!voices.length)voices=await new Promise(res=>{const to=setTimeout(()=>res(speechSynthesis.getVoices()),1500);speechSynthesis.onvoiceschanged=()=>{clearTimeout(to);res(speechSynthesis.getVoices());};});
-   const arVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));
-   m.body.textContent=arVoice?`الصوت جاهز (${arVoice.name}). ضغط باش تسمع التعليق الصوتي:`:'⚠ ما لقينا حتى صوت عربي فهاد الجهاز — القراءة تقدر تكون بنطق خاطئ. جرب من تلفون فيه العربية، ولا سجل بصوتك.';
-   const row=document.createElement('div');row.className='btnrow';
-   const play=document.createElement('button');play.className='ghost';play.textContent='▶ اسمع التعليق';
-   play.onclick=()=>{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=0.95;
-    if(arVoice)u.voice=arVoice;
-    speechSynthesis.speak(u);
-   };
-   const stop=document.createElement('button');stop.className='ghost';stop.textContent='⏹ وقف';
-   stop.onclick=()=>speechSynthesis.cancel();
-   row.appendChild(play);row.appendChild(stop);m.extra.appendChild(row);
-  }},
- {tool:'video',why:'الأداة: محرك فيديو Canvas فالمتصفح — كيركّب صورة الغلاف + سطور السكريبت في فيديو عمودي 1080×1920. خلي الصفحة مفتوحة حتى يسالي.',
-  async run(task,demo){
-   const m=workingMsg(toolById('video'),this.why);
-   m.body.textContent='كنركّب الفيديو مشهد بمشهد…';
-   const bar=document.createElement('div');bar.className='progress';bar.innerHTML='<i></i>';m.extra.appendChild(bar);
-   const fill=bar.querySelector('i');
-   const blob=await assembleVideo(S.coverCleanUrl||S.coverUrl,S.data,p=>{fill.style.width=Math.round(p*100)+'%';});
-   S.videoBlob=blob;S.videoUrl=URL.createObjectURL(blob);
-   const ext=blob.type.includes('mp4')?'mp4':'webm';
-   m.body.textContent=`الفيديو تركّب (${ext.toUpperCase()}، ${(blob.size/1048576).toFixed(1)}MB). ملاحظة: بلا مسار صوتي فهاد النسخة — النص مكتوب على الشاشة، والصوت تسمعو من الخطوة اللي قبل.`;
-   const v=document.createElement('video');v.src=S.videoUrl;v.controls=true;v.playsInline=true;m.extra.appendChild(v);
-   const row=document.createElement('div');row.className='btnrow';
-   row.innerHTML=`<a class="dl" href="${S.videoUrl}" download="fariqak-video.${ext}">⬇ تحميل الفيديو</a>`;
-   m.extra.appendChild(row);
-  }},
- {tool:'reviewer',why:'الأداة: نموذج نص — النقد والتقييم خدمة لغوية، كيراجع مخرجات الأدوات اللي قبلو.',
-  async run(task,demo){
-   const m=workingMsg(toolById('reviewer'),this.why);
-   let out=demo?'[تجريبي] التقييم: 8/10 — هوك واضح وغلاف مقروء. إصلاح: اختصر السطر الثالث، والهاشتاغات زيد وحدة متخصصة. الحكم: جاهز بعد تعديل صغير.'
-    :await callTextAI(`أنت مراجع صارم. المهمة: «${task}». السكريبت:\n${S.data.lines.join('\n')}\nنص الغلاف: ${S.data.cover}\nالكابشن: ${S.data.caption}\nأنت كتراجع النصوص فقط (ما شفتيش الصورة ولا الفيديو، فما تعلقش عليهم). اعط بالعربية فقط وبلا markdown (بلا ** وبلا #) باختصار: تقييم من 10، 3 مشاكل محددة مع إصلاحها، وحكم: جاهز للنشر ولا خاصو تعديل.`);
-   out=cleanText(out);m.body.textContent=out;S.review=out;
-  }},
- {tool:'pack',why:'الأداة: حزمة النشر — كتجمع مخرجات كل الأدوات. النشر المباشر خاصو APIs المنصات، فالحزمة جاهزة تنشرها بنفسك.',
-  async run(task,demo){
-   const m=workingMsg(toolById('pack'),this.why);
-   await new Promise(s=>setTimeout(s,400));
-   m.body.textContent='الحزمة جاهزة: الفيديو + الغلاف + الكابشن والهاشتاغات. حمّل الفيديو من خطوة محرك الفيديو، وانسخ الكابشن من هنا، وانشر بنفسك على المنصة.';
-   const row=document.createElement('div');row.className='btnrow';
-   const copy=document.createElement('button');copy.className='ghost';copy.textContent='📋 نسخ الكابشن والهاشتاغات';
-   copy.onclick=async()=>{
-    const txt=S.data.caption+'\n'+S.data.hashtags;
-    try{await navigator.clipboard.writeText(txt);alert('تنسخ ✓');}catch(e){prompt('انسخ من هنا:',txt);}
-   };
-   row.appendChild(copy);m.extra.appendChild(row);
-  }},
-];
-function makeGradientCover(text){ // نص فارغ = خلفية نظيفة للفيديو بلا نص مكرر
- const c=document.createElement('canvas');c.width=1080;c.height=1920;
- const x=c.getContext('2d');
- const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#f97316');g.addColorStop(1,'#b91c1c');
- x.fillStyle=g;x.fillRect(0,0,1080,1920);
- x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';
- x.font='bold 110px system-ui, Tahoma, sans-serif';
- wrapText(x,text,540,900,880,140);
- return c.toDataURL('image/jpeg',0.9);
-}
-function wrapText(x,text,cx,cy,maxW,lh){
- const words=text.split(/\s+/).flatMap(w=>{const out=[];while(x.measureText(w).width>maxW&&w.length>4){let n=w.length-1;while(n>4&&x.measureText(w.slice(0,n)).width>maxW)n--;out.push(w.slice(0,n));w=w.slice(n);}out.push(w);return out;});const lines=[];let cur='';
- for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}
- if(cur)lines.push(cur);
- const startY=cy-((lines.length-1)*lh)/2;
- lines.forEach((l,i)=>x.fillText(l,cx,startY+i*lh));
-}
-async function assembleVideo(coverUrl,data,onProgress){
- const W=1080,H=1920;
- const img=new Image();
- await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('ما قدرناش نقراو صورة الغلاف'));img.src=coverUrl;});
- const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
- const x=canvas.getContext('2d');
- const scenes=[{text:data.cover,dur:2.5,big:true}].concat(data.lines.map(l=>({text:l,dur:Math.min(5,Math.max(2.8,l.length/13))})));
- const total=scenes.reduce((a,s)=>a+s.dur,0);
- const stream=canvas.captureStream(30);
- const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
- if(!mime)throw new Error('هاد المتصفح ما كيدعمش تسجيل الفيديو (MediaRecorder)');
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
- const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
- const done=new Promise(res=>{rec.onstop=()=>res(new Blob(chunks,{type:mime.split(';')[0]}));});
- function drawScene(scene,idx,progressInScene){
-  // الخلفية مموّهة ومظلمة: أي نص داخل صورة الغلاف ما كيبانش مكرر تحت نص المشهد
-  const scale=Math.max(W/img.width,H/img.height)*(1.08+0.04*progressInScene);
-  const dw=img.width*scale,dh=img.height*scale;
-  x.save();
-  try{x.filter='blur(48px) brightness(0.42)';}catch(e){}
-  x.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
-  x.restore();x.filter='none';
-  x.fillStyle='rgba(0,0,0,0.45)';x.fillRect(0,0,W,H);
-  x.fillStyle='rgba(255,255,255,0.35)';
-  scenes.forEach((s,i)=>{const w=(W-80)/scenes.length;x.fillRect(40+i*w,50,w-8,8);});
-  x.fillStyle='#f97316';
-  scenes.forEach((s,i)=>{const w=(W-80)/scenes.length;if(i<idx)x.fillRect(40+i*w,50,w-8,8);else if(i===idx)x.fillRect(40+i*w,50,(w-8)*progressInScene,8);});
-  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';
-  x.font=scene.big?'bold 120px system-ui, Tahoma, sans-serif':'bold 84px system-ui, Tahoma, sans-serif';
-  x.shadowColor='rgba(0,0,0,0.8)';x.shadowBlur=18;
-  wrapText(x,scene.text,W/2,H*0.62,W-160,scene.big?150:115);
-  x.shadowBlur=0;
-  x.font='bold 44px system-ui, Tahoma, sans-serif';x.fillStyle='rgba(255,255,255,0.85)';
-  x.fillText('فريقك Fariqak',W/2,H-90);
- }
- rec.start(250);
- const t0=performance.now();
- await new Promise(res=>{
-  function frame(now){
-   const t=(now-t0)/1000;
-   if(t>=total){onProgress(1);res();return;}
-   let acc=0,idx=0;
-   while(idx<scenes.length&&t>acc+scenes[idx].dur){acc+=scenes[idx].dur;idx++;}
-   if(idx>=scenes.length)idx=scenes.length-1;
-   drawScene(scenes[idx],idx,Math.min(1,(t-acc)/scenes[idx].dur));
-   onProgress(t/total);
-   requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
- });
- rec.stop();
- return done;
-}
-async function runPipeline(task,demo,fromStep){
- if(running)return;running=true;
- document.getElementById('send').disabled=true;document.getElementById('demoBtn').disabled=true;
- if(!fromStep){S={};resetTools(0);renderPlan(task);const um=addMsg(null,'');um.body.textContent=task+(demo?' (تجربة توضيحية)':'');}
- else resetTools(fromStep);
- for(let i=fromStep||0;i<STEPS.length;i++){
-  const step=STEPS[i];
-  try{
-   await step.run(task,demo);
-   currentWorking=null;
-   setTool(step.tool,'done','سالا ✓');
-  }catch(e){
-   setTool(step.tool,'failed','فشل ✗');
-   // عاود استعمال فقاعة «كيخدم» نفسها بدل ما تبقى معلقة وتتكرر
-   const m=(currentWorking&&currentWorking.tool===step.tool)?currentWorking.msg:addMsg(toolById(step.tool),'');
-   currentWorking=null;m.extra.innerHTML='';
-   m.body.textContent='فشلت هاد الخطوة: '+e.message+'\nالأدوات اللي قبل سالاو ومخرجاتهم محفوظة. تقدر تعاود غير هاد الخطوة:';m.body.classList.add('err');
-   const row=document.createElement('div');row.className='btnrow';
-   const retry=document.createElement('button');retry.className='ghost';retry.textContent='↻ عاود هاد الخطوة وكمل';
-   retry.onclick=()=>{retry.disabled=true;runPipeline(task,demo,i);};
-   row.appendChild(retry);m.extra.appendChild(row);
-   running=false;document.getElementById('send').disabled=false;document.getElementById('demoBtn').disabled=false;return;
-  }
- }
- const m=addMsg(toolById('leader'),'');
- m.body.textContent=(demo?'[تجربة توضيحية] ':'')+'سالينا! كل أداة نفذت اللي هي الأفضل فيه، والمخرجات دازت من أداة لأداة بلا ما تعاود تشرح حتى مرة. الحزمة جاهزة للنشر.';
- running=false;document.getElementById('send').disabled=false;document.getElementById('demoBtn').disabled=false;
-}
-document.getElementById('keyBtn').onclick=()=>{
- const b=document.getElementById('keyBox');b.style.display=b.style.display==='none'?'block':'none';
- document.getElementById('apiKey').value=store.get('fariqak_gemini_key')||'';
-};
-document.getElementById('saveKey').onclick=()=>{
- const v=document.getElementById('apiKey').value.trim();
- if(v)store.set('fariqak_gemini_key',v);else store.del('fariqak_gemini_key');
- alert(v?'تحفظ المفتاح فتلفونك ✓':'تمسح المفتاح');
-};
-document.getElementById('send').onclick=()=>{
- const t=document.getElementById('task').value.trim();
- if(!t){alert('كتب المهمة أولاً');return;}
- runPipeline(t,false,0);
-};
-document.getElementById('demoBtn').onclick=()=>runPipeline('ريل على فوائد الادخار للشباب',true,0);
-if('speechSynthesis' in window&&speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=()=>{};
-document.getElementById('reportBtn').onclick=()=>{
- const reason=prompt('شنو المشكل فالمحتوى المولّد؟ (مسيء / خاطئ / مضلل / آخر) — كتب باختصار:');
- if(reason===null)return;
- let reports=[];try{reports=JSON.parse(store.get('fariqak_reports')||'[]');}catch(e){reports=[];}
- reports.push({reason:reason,at:new Date().toISOString(),chat:document.getElementById('chat').innerText.slice(-2000)});
- store.set('fariqak_reports',JSON.stringify(reports));
- if(confirm('تسجل البلاغ فجهازك. بغيتي تصيفطو للمطور بالإيميل دابا؟')){
-  location.href='mailto:jilalielattari@gmail.com?subject='+encodeURIComponent('بلاغ محتوى — فريقك Fariqak')+'&body='+encodeURIComponent('سبب البلاغ: '+reason+'\n\nآخر مخرجات:\n'+document.getElementById('chat').innerText.slice(-1500));
- }
-};
+window.copyPrompt=async i=>{let t=lastWorkflow.steps[i].prompt;try{await navigator.clipboard.writeText(t);$('planState').textContent='تم نسخ تعليمات الخطوة.';}catch(e){prompt('انسخ التعليمات:',t);}};
+window.openTool=id=>{let p=providers.find(x=>x.id===id);if(p)window.open(p.site,'_blank','noopener');};
+async function geminiPlan(task,skills){let key=store.get('fariqak_gemini_key');if(!key)return null;let url='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);let r;try{r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:`حلل المهمة التالية إلى خطة قصيرة باللغة العربية. لا تدّع تنفيذ أي خدمة. المهارات المكتشفة: ${skills.join(', ')}. المهمة: ${task}. أعد وصفاً موجزاً للهدف، والمخرجات، ومخاطر أو معلومات ناقصة. لا تكتب JSON.`}]}]})});}catch(e){throw new Error(e.name==='AbortError'?'انتهت مهلة الاتصال بـ Gemini (30 ثانية).':e.message);}finally{clearTimeout(timer);}if(!r.ok)throw new Error('تعذر الاتصال بـ Gemini (HTTP '+r.status+')');let j=await r.json();let out=j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||null;return out?cleanText(out):null;}
+$('planBtn').onclick=async()=>{let task=$('task').value.trim();if(!task){$('task').focus();return;}let b=$('planBtn');b.disabled=true;$('planState').textContent='جارٍ تحليل المهمة…';try{let skills=classify(task),steps=makeSteps(task,skills),extra=null;try{extra=await geminiPlan(task,skills);}catch(e){$('planState').textContent=e.message+' — تم إنشاء خطة محلية.';}lastWorkflow={product:'Fariqak',version:'1.0.0-hybrid',createdAt:new Date().toISOString(),task,skills,steps,aiAnalysis:extra,executionNote:'الخطة لا تعني التنفيذ التلقائي. الخطوات اليدوية تتطلب فتح الخدمة وإكمال العمل فيها.'};renderWorkflow(lastWorkflow);$('planState').textContent=extra?'تم تحليل المهمة بواسطة Gemini وإعداد التوجيه.':'تم إنشاء خطة توجيه محلية.';if(extra){let n=document.createElement('div');n.className='notice';n.textContent='تحليل Gemini: '+extra;$('workflow').prepend(n);}}catch(e){$('planState').textContent='حدث خطأ: '+e.message;}finally{b.disabled=false;}};
+$('exampleBtn').onclick=()=>{$('task').value='أريد إنشاء حملة تسويقية لمنتج جديد: ابحث عن الجمهور والمنافسين، اكتب أفكار المنشورات والإعلانات، أنشئ صوراً، حضّر فيديو قصيراً مع تعليق صوتي، ثم جهّز خطة نشر.';$('planBtn').click();};
+$('settingsBtn').onclick=()=>{$('settings').classList.toggle('show');$('geminiKey').value=store.get('fariqak_gemini_key')||'';};
+$('saveKey').onclick=()=>{let v=$('geminiKey').value.trim();if(v)store.set('fariqak_gemini_key',v);else store.remove('fariqak_gemini_key');$('planState').textContent=v?'حُفظ المفتاح محلياً.':'لم يتم إدخال مفتاح.';};
+$('clearKey').onclick=()=>{store.remove('fariqak_gemini_key');$('geminiKey').value='';$('planState').textContent='تم مسح المفتاح المحلي.';};
+$('exportBtn').onclick=()=>{if(!lastWorkflow)return;let blob=new Blob([JSON.stringify(lastWorkflow,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fariqak-workflow.json';a.click();URL.revokeObjectURL(url);};
+renderTools();
+</script><script src="hybrid-engine.js" defer></script><div class="row" style="justify-content:center;margin:18px 0"><button class="ghost" id="reportBtn">⚠ الإبلاغ عن محتوى مولّد مسيء</button></div>
+<script>
+document.getElementById('reportBtn').onclick=()=>{let reason=prompt('سبب البلاغ عن المحتوى المولّد:');if(!reason)return;let reports=[];try{reports=JSON.parse(store.get('fariqak_reports')||'[]');}catch(e){reports=[];}reports.push({reason:reason,at:new Date().toISOString()});store.set('fariqak_reports',JSON.stringify(reports));if(confirm('تم حفظ البلاغ محلياً. إرساله بالبريد إلى المطوّر؟'))location.href='mailto:jilalielattari@gmail.com?subject='+encodeURIComponent('بلاغ محتوى — فريقك Fariqak')+'&body='+encodeURIComponent('سبب البلاغ: '+reason);};
 if('serviceWorker' in navigator){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloaded){reloaded=true;location.reload();}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});}
-addMsg(toolById('leader'),'أهلاً! أنا القائد. عطيني مهمة وحدة: كنصاوب خطة، كننفّذ داخل التطبيق اللي نقدر بلا حتى مفتاح (سكريبت، غلاف، صوت، فيديو، مراجعة، حزمة)، واللي خاصو أداة خارجية كنعطيك برومبت جاهز وزر فتحها.');
 </script>
-</body>
-</html>
+</body></html>
