@@ -1,0 +1,30 @@
+const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ await page.goto('http://127.0.0.1:8765/');await page.locator('#task').fill('اكتب سيناريو لفيديو واستخدم صورة وتعليق صوتي');await page.locator('#planBtn').click();
+ assert.equal(await page.locator('#workflow article').count(),4);
+ const text=page.getByRole('textbox',{name:'مخرج كتابة النص'});await text.fill('نص تجريبي قصير <script>not code</script>');
+ await page.getByRole('button',{name:'حفظ المخرج وإكمال الخطوة'}).first().click();
+ assert.match(await page.locator('#prompt-1').textContent(),/نص تجريبي/);assert(!await page.locator('#prompt-1 script').count());
+ await page.reload();await page.waitForSelector('#prompt-1');assert.equal(await text.inputValue(),'نص تجريبي قصير <script>not code</script>');
+ assert.equal(await page.locator('.progress-track').getAttribute('aria-valuenow'),'25');
+ await page.getByRole('button',{name:'توليد بـ Gemini'}).click();assert.match(await page.locator('#runnerStatus').textContent(),/لا يوجد مفتاح/);
+ await page.route('https://image.pollinations.ai/**',route=>route.fulfill({status:402,headers:{'retry-after':'45'},body:'limit'}));
+ await page.getByRole('button',{name:'تجربة صورة مجانية'}).click();await page.waitForFunction(()=>document.querySelector('#runnerStatus').textContent.includes('الحصة المجانية'));
+ await page.locator('input[type=file][accept="image/*"]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:fs.readFileSync('icons/icon-192.png')});assert.equal(await page.locator('#workflow img').count(),1);
+ const wav=Buffer.alloc(44+16000*2);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(32000,40); // silence, not music
+ await page.locator('input[type=file][accept="audio/*"]').setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:wav});
+ await page.getByRole('button',{name:'تركيب فيديو محلي'}).click();await page.waitForSelector('#workflow video',{timeout:20000});
+ const videoCard=page.locator('#workflow article').last();
+ const [download]=await Promise.all([page.waitForEvent('download'),videoCard.getByRole('button',{name:'تنزيل الملف'}).click()]);await download.saveAs('/tmp/fariqak-test.webm');
+ assert.equal(await page.locator('.progress-track').getAttribute('aria-valuenow'),'100');
+ const [json]=await Promise.all([page.waitForEvent('download'),page.locator('#exportBtn').click()]);await json.saveAs('/tmp/fariqak-test.json');assert.equal(JSON.parse(fs.readFileSync('/tmp/fariqak-test.json')).steps.length,4);
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.screenshot({path:'/tmp/fariqak-mobile.png',fullPage:true});
+ await page.locator('#newProject').click();assert.equal(await page.locator('#workflow article').count(),0);await page.locator('#task').fill('research competitors');await page.locator('#planBtn').click();assert.equal(await page.locator('#workflow article').count(),1);assert.equal(await page.locator('#workflow video').count(),0);
+ await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.waitForSelector('#prompt-0');await context.setOffline(true);await page.reload();await page.waitForSelector('#prompt-0');assert.match(await page.locator('#task').inputValue(),/research/);
+ assert.deepEqual(errors,[]);console.log('PASS mobile planner, output handoff, escaping, persistence, keyless fallback, mock rate limit, image upload, video+audio rendering, JSON download, project isolation, offline reload; zero page errors');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});
